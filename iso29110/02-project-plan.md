@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online — real-time agile estimation web application |
+| **Project** | Clear Vote Application — real-time agile estimation web application |
 | **Document** | ISO/IEC 29110 Basic profile — PM Planning work product |
 | **Version / Date** | 1.0 — 2026-10-06 |
 | **Prepared by** | [STUDENT NAME] |
@@ -10,7 +10,7 @@
 
 ## 1. Project overview
 
-Build and deliver the Planning Poker Online application defined in the SOW (document 01)
+Build and deliver the Clear Vote Application application defined in the SOW (document 01)
 and specified in the SRS (document 07), executing the ISO/IEC 29110 Basic profile PM and
 SI processes. The development approach is iterative: each iteration delivers testable
 functionality registered in the test-case registry (`test/TEST-CASES.md`).

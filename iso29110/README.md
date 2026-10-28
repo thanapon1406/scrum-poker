@@ -1,6 +1,6 @@
-# ISO/IEC 29110 Document Suite — Planning Poker Online
+# ISO/IEC 29110 Document Suite — Clear Vote Application
 
-Complete documentation set for the **scrum-poker** graduate project, organized according to
+Complete documentation set for the **Clear Vote Application** graduate project, organized according to
 the **ISO/IEC 29110 Basic profile** (lifecycle standard for Very Small Entities — VSEs),
 aligned with **ISO/IEC 29110-5-1-2** (Software engineering management guidelines — Basic
 profile) and, where noted, the documentation content of **ISO/IEC/IEEE 29119-3**.
@@ -64,7 +64,7 @@ Supporting artefacts that live outside this folder:
 
 ## 4. Baseline facts used in these documents
 
-- Product: Planning Poker Online — realtime estimation for agile teams, no sign-up
+- Product: Clear Vote Application — realtime estimation for agile teams, no sign-up
 - Stack: Next.js 14 (App Router), React 18, TypeScript, TailwindCSS, Supabase
   (PostgreSQL + Realtime), Vercel
 - Quality gates: Jest 29 (179 runs / 167 unit cases), Playwright 1.63 (15 E2E cases),

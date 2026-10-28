@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online |
+| **Project** | Clear Vote Application |
 | **Document** | ISO/IEC 29110 Basic profile — SI Requirements Analysis work product |
 | **Version / Date** | 1.0 — 2026-10-06 |
 | **Prepared by** | [STUDENT NAME] |
@@ -11,7 +11,7 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
-Specify the functional and non-functional requirements of Planning Poker Online. Every
+Specify the functional and non-functional requirements of Clear Vote Application. Every
 requirement carries a stable identifier (`FR-###` / `NFR-###`) used for traceability into
 the design (document 08) and the automated test cases (`TC-PLAN###`, document 11).
 

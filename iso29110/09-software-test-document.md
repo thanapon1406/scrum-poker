@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online |
+| **Project** | Clear Vote Application |
 | **Document** | ISO/IEC 29110 Basic profile — SI Test & Integration work product |
 | **Version / Date** | 1.0 — 2026-10-06 |
 

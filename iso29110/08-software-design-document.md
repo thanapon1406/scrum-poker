@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online |
+| **Project** | Clear Vote Application |
 | **Document** | ISO/IEC 29110 Basic profile — SI Design work product |
 | **Version / Date** | 1.0 — 2026-10-06 |
 | **Prepared by** | [STUDENT NAME] |
@@ -10,7 +10,7 @@
 
 ## 1. Introduction
 
-This document describes the as-built software design of Planning Poker Online, realizing
+This document describes the as-built software design of Clear Vote Application, realizing
 the requirements of document 07. System-level diagrams and the complete data flow are
 maintained in [`ARCHITECTURE.md`](../ARCHITECTURE.md); this document focuses on the
 design decisions, module decomposition and data model needed to understand and maintain

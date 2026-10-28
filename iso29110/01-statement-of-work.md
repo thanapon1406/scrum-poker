@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online — real-time agile estimation web application |
+| **Project** | Clear Vote Application — real-time agile estimation web application |
 | **Document** | ISO/IEC 29110 Basic profile — PM Initiation work product |
 | **Version / Date** | 1.0 — 2026-10-06 |
 | **Prepared by** | [STUDENT NAME], [STUDENT ID] |
@@ -11,7 +11,7 @@
 ## 1. Purpose
 
 This Statement of Work authorizes the software implementation phase ("journey") of the
-graduate project *Planning Poker Online*, following the proposal defense. It defines the
+graduate project *Clear Vote Application*, following the proposal defense. It defines the
 scope of deliverables, the acceptance criteria, and the roles involved, in accordance with
 the ISO/IEC 29110 Basic profile Project Management (PM) and Software Implementation (SI)
 processes.

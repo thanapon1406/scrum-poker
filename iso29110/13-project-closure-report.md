@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Project** | Planning Poker Online |
+| **Project** | Clear Vote Application |
 | **Document** | ISO/IEC 29110 Basic profile — PM Closure work product |
 | **Version / Date** | 0.1 (draft — complete at journey end) — 2026-10-06 |
 | **Prepared by** | [STUDENT NAME] |
@@ -13,7 +13,7 @@
 > Complete at the end of M10. State in 3–5 sentences: what was delivered, that all SOW
 > deliverables (document 01 §5) were accepted, and the final defense outcome.
 
-**Draft:** The Planning Poker Online application was implemented, verified by 182
+**Draft:** The Clear Vote Application application was implemented, verified by 182
 automated test cases (100 % passing) with 90.6 % statement coverage, deployed to Vercel,
 and documented per the ISO/IEC 29110 Basic profile. All SOW deliverables met their
 acceptance criteria (§3).

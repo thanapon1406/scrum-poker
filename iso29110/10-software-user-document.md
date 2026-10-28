@@ -1,4 +1,4 @@
-# Planning Poker Online — User Guide
+# Clear Vote Application — User Guide
 
 | | |
 | --- | --- |
