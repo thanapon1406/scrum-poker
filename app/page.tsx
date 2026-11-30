@@ -9,6 +9,7 @@ export default function HomePage() {
   const router = useRouter()
   const [joinCode, setJoinCode] = useState('')
   const [isCreating, setIsCreating] = useState(false)
+  const [requireApproval, setRequireApproval] = useState(false)
   const [error, setError] = useState('')
 
   const handleCreateRoom = async () => {
@@ -18,7 +19,7 @@ export default function HomePage() {
     try {
       const inviteCode = generateInviteCode()
 
-      const { data, error } = await createRoom(inviteCode)
+      const { data, error } = await createRoom(inviteCode, requireApproval)
 
       if (error) throw error
 
@@ -62,6 +63,24 @@ export default function HomePage() {
             <h2 className="text-lg font-semibold text-slate-700 mb-3">
               Start a New Session
             </h2>
+            <label className="flex items-start gap-3 p-3 mb-3 rounded-lg bg-slate-50 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={requireApproval}
+                onChange={(e) => setRequireApproval(e.target.checked)}
+                className="mt-1 w-4 h-4 text-primary-600 border-slate-300 rounded focus:ring-primary-500"
+                aria-label="Require host approval to join"
+              />
+              <span>
+                <span className="block text-sm font-medium text-slate-900">
+                  Require my approval to join
+                </span>
+                <span className="block text-xs text-slate-500 mt-0.5">
+                  People following the invite link wait on a “Pending” screen until you let
+                  them in. You can also switch this on later inside the room.
+                </span>
+              </span>
+            </label>
             <button
               onClick={handleCreateRoom}
               disabled={isCreating}

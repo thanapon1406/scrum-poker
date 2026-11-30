@@ -112,7 +112,7 @@ describe('Room invite-code entry', () => {
     await user.click(screen.getByRole('button', { name: /Create Room/ }))
 
     await waitFor(() => {
-      expect(mockedCreateRoom).toHaveBeenCalledWith(stubCode)
+      expect(mockedCreateRoom).toHaveBeenCalledWith(stubCode, false)
     })
     expect(mockedGenerateInviteCode).toHaveBeenCalled()
     expect(mockPush).toHaveBeenCalledWith(`/room/${stubCode}`)
@@ -152,7 +152,7 @@ describe('Room invite-code entry', () => {
     await waitFor(() => {
       expect(mockedCreateRoom).toHaveBeenCalledTimes(1)
     })
-    expect(mockedCreateRoom).toHaveBeenCalledWith('MOCKCODE')
+    expect(mockedCreateRoom).toHaveBeenCalledWith('MOCKCODE', false)
   })
 
   // ------------------------------------------------------------------

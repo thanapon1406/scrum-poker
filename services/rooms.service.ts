@@ -1,9 +1,9 @@
 import { supabase } from '@/lib/supabase'
 
-export const createRoom = async (inviteCode: string) => {
+export const createRoom = async (inviteCode: string, requireApproval = false) => {
   return supabase
     .from('rooms')
-    .insert({ invite_code: inviteCode })
+    .insert({ invite_code: inviteCode, require_approval: requireApproval })
     .select()
     .single()
 }
@@ -14,6 +14,18 @@ export const getRoomByInviteCode = async (inviteCode: string) => {
     .select('*')
     .eq('invite_code', inviteCode.toUpperCase())
     .single()
+}
+
+/**
+ * Host turns the join-approval mode on or off while the session is running.
+ * Turning it on only affects people who join afterwards; existing members keep
+ * their 'approved' status.
+ */
+export const setRoomRequireApproval = async (roomId: string, requireApproval: boolean) => {
+  return supabase
+    .from('rooms')
+    .update({ require_approval: requireApproval })
+    .eq('id', roomId)
 }
 
 export const subscribeToRoomEvents = (

@@ -18,6 +18,26 @@ export type UpdateParticipant = Database['public']['Tables']['participants']['Up
 export type UpdateTopic = Database['public']['Tables']['topics']['Update']
 export type UpdateVote = Database['public']['Tables']['votes']['Update']
 
+// Join lifecycle used by the Host-Approval mode (migration 006).
+// 'pending'  -> join request submitted, waiting for the Host, no room data shown
+// 'approved' -> full member, can see the room and vote
+// 'rejected' -> the Host declined the request; the row is kept so the name stays
+//               reserved and the person can request to join again
+export type ParticipantStatus = Participant['status']
+
+export const PARTICIPANT_STATUSES: readonly ParticipantStatus[] = [
+  'pending',
+  'approved',
+  'rejected',
+] as const
+
+/**
+ * True when the participant may see the room (topics, roster, votes).
+ * Rows written before migration 006 have no status and count as approved.
+ */
+export const canEnterRoom = (participant?: Pick<Participant, 'status'> | null) =>
+  (participant?.status ?? 'approved') === 'approved'
+
 // Vote card values - Story Points with Estimate Time
 export const VOTE_VALUES = [
   '0',      // 0 hours

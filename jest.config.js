@@ -11,6 +11,9 @@ const config = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   // Only pick up unit tests; E2E specs live in test/e2e and run via Playwright
   testMatch: ['<rootDir>/test/unit/**/*.test.{js,jsx,ts,tsx}'],
+  // @faker-js/faker v10 is ESM-only; handled below once next/jest has merged
+  // its own ignore patterns.
+  transformIgnorePatterns: [],
   moduleNameMapper: {
     // next/jest does not register tsconfig paths as a runtime resolver mapping,
     // which breaks jest.mock() calls that use the '@/' alias.
@@ -29,4 +32,15 @@ const config = {
   coveragePathIgnorePatterns: ['/node_modules/', '\\.next/', 'next-env\\.d\\.ts'],
 }
 
-module.exports = createJestConfig(config)
+module.exports = async () => {
+  const jestConfig = await createJestConfig(config)()
+
+  // Keep next/jest's transforms for Next internals, but let SWC transform
+  // @faker-js/faker (ESM-only in v10) instead of skipping it.
+  jestConfig.transformIgnorePatterns = [
+    '/node_modules/(?!.pnpm)(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib|@faker-js/faker)/)',
+    '^.+\\.module\\.(css|sass|scss)$',
+  ]
+
+  return jestConfig
+}

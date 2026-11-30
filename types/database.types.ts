@@ -16,6 +16,7 @@ export interface Database {
           created_at: string
           updated_at: string
           is_active: boolean
+          require_approval: boolean
         }
         Insert: {
           id?: string
@@ -23,6 +24,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
           is_active?: boolean
+          require_approval?: boolean
         }
         Update: {
           id?: string
@@ -30,6 +32,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
           is_active?: boolean
+          require_approval?: boolean
         }
       }
       participants: {
@@ -40,6 +43,7 @@ export interface Database {
           is_host: boolean
           joined_at: string
           last_seen_at: string
+          status: 'pending' | 'approved' | 'rejected'
         }
         Insert: {
           id?: string
@@ -48,6 +52,7 @@ export interface Database {
           is_host?: boolean
           joined_at?: string
           last_seen_at?: string
+          status?: 'pending' | 'approved' | 'rejected'
         }
         Update: {
           id?: string
@@ -56,6 +61,7 @@ export interface Database {
           is_host?: boolean
           joined_at?: string
           last_seen_at?: string
+          status?: 'pending' | 'approved' | 'rejected'
         }
       }
       topics: {

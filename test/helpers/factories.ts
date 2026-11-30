@@ -14,8 +14,12 @@ export const aRoom = (overrides: Partial<Room> = {}): Room => ({
   created_at: ISO,
   updated_at: ISO,
   is_active: true,
+  require_approval: false,
   ...overrides,
 })
+
+export const anApprovalRoom = (overrides: Partial<Room> = {}): Room =>
+  aRoom({ require_approval: true, ...overrides })
 
 export const aParticipant = (overrides: Partial<Participant> = {}): Participant => ({
   id: 'participant-1',
@@ -24,8 +28,15 @@ export const aParticipant = (overrides: Partial<Participant> = {}): Participant 
   is_host: false,
   joined_at: ISO,
   last_seen_at: ISO,
+  status: 'approved',
   ...overrides,
 })
+
+export const aPendingParticipant = (overrides: Partial<Participant> = {}): Participant =>
+  aParticipant({ id: 'participant-9', display_name: 'Waiting Wendy', status: 'pending', ...overrides })
+
+export const aRejectedParticipant = (overrides: Partial<Participant> = {}): Participant =>
+  aParticipant({ id: 'participant-8', display_name: 'Ralph', status: 'rejected', ...overrides })
 
 export const aHost = (overrides: Partial<Participant> = {}): Participant =>
   aParticipant({ id: 'host-1', display_name: 'Host', is_host: true, ...overrides })

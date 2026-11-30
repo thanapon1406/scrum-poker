@@ -11,7 +11,6 @@ let savedEnv: Record<string, string | undefined>
 const loadSupabaseModule = () => {
   let exported: typeof import('@/lib/supabase') | undefined
   jest.isolateModules(() => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     exported = require('@/lib/supabase')
   })
   return exported!

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Host Approval Mode** (`supabase/migrations/006_add_host_approval.sql`)
+  - `rooms.require_approval` and `participants.status` (`pending` / `approved` / `rejected`)
+  - Opt in when creating a room, or toggle it later from the new **Room Access** card
+  - Waiting newcomers see a "Waiting for approval" screen; topics, roster and votes stay unloaded until approved
+  - Host receives join requests over the existing room realtime channel and can Approve, Reject, or let the requester re-submit
+  - Observer mode is disabled while a room is gated, because an observer has no row the Host could approve
+  - Enforcement is at the application layer: the RLS policies from `001_initial_schema.sql` are still permissive, so database-enforced approval requires Supabase Auth
+- **Tests**: 17 new unit cases covering the approval service calls, the Room Access panel, and the waiting/reject/cancel flows on the room page (`test/unit/services`, `test/unit/components/AccessControlPanel.test.tsx`, `test/unit/app/room-page.test.tsx`)
+
 ## [1.2.0] - 2026-05-29
 
 ### Added

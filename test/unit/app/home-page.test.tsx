@@ -73,6 +73,18 @@ describe('HomePage', () => {
     expect(mockedCreateRoom).toHaveBeenCalledTimes(1)
   })
 
+  it('TC-PLAN136b: creates a gated room when the approval checkbox is ticked', async () => {
+    const user = userEvent.setup()
+    render(<HomePage />)
+
+    await user.click(screen.getByRole('checkbox', { name: 'Require host approval to join' }))
+    await user.click(screen.getByRole('button', { name: /Create Room/ }))
+
+    await waitFor(() =>
+      expect(mockedCreateRoom).toHaveBeenCalledWith(expect.any(String), true),
+    )
+  })
+
   it('TC-PLAN137: shows a busy state while the room is being created', async () => {
     let resolveCreate: (value: any) => void = () => {}
     mockedCreateRoom.mockReturnValue(

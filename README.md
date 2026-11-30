@@ -17,6 +17,7 @@ A fast, simple, and free Planning Poker application for agile teams. Estimate yo
 - **⏱️ Time Estimates** - Each card shows estimated hours for planning
 - **📜 Voting History** - Track all estimated topics and their final scores
 - **👥 Participant Status** - See who has voted in real-time
+- **🔐 Host Approval Mode** - Optional gate: newcomers wait on a "Pending approval" screen until the Host approves or rejects them
 - **✏️ Edit Your Name** - Each participant can change their own display name
 - **📝 Host Notes** - After revealing votes, host can add notes/explanations for the result
 - **️ Topic Management** - Host can delete topics they no longer need

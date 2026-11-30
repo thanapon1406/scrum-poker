@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import RoomPage from '@/app/room/[inviteCode]/page'
 import * as participantsService from '@/services/participants.service'
@@ -9,8 +9,11 @@ import type { Participant, Topic, Vote } from '@/types'
 import {
   aHost,
   aParticipant,
+  aPendingParticipant,
+  aRejectedParticipant,
   aRevealedTopic,
   aRoom,
+  anApprovalRoom,
   aTopic,
   aVote,
   anActiveTopic,
@@ -47,8 +50,14 @@ interface RoomOverrides {
   topics?: Topic[]
   votes?: Vote[]
   nameTaken?: boolean
+  /** Raw row returned by the display-name lookup (pending / rejected claims). */
+  existingClaim?: { id: string; status: string; is_host: boolean } | null
   createdParticipant?: Participant
   joinFails?: boolean
+  /** Resolved status of this browser's row when the waiting screen refreshes. */
+  refreshedParticipant?: Participant | null
+  /** Force the access-setting update to fail so the toggle has to roll back. */
+  approvalToggleFails?: boolean
 }
 
 /**
@@ -64,6 +73,9 @@ function arrangeRoomPage(overrides: RoomOverrides = {}) {
     topics: [] as Topic[],
     votes: [] as Vote[],
     createdParticipant: aParticipant(),
+    existingClaim: null as { id: string; status: string; is_host: boolean } | null,
+    refreshedParticipant: undefined as Participant | null | undefined,
+    approvalToggleFails: false,
     ...overrides,
   }
 
@@ -71,18 +83,42 @@ function arrangeRoomPage(overrides: RoomOverrides = {}) {
     opts.room ? resolves(opts.room) : resolves(null, { message: 'Room not found' }),
   )
   mocked.rooms.subscribeToRoomEvents.mockReturnValue({ on: jest.fn(), subscribe: jest.fn() } as any)
-  mocked.participants.getParticipantsByRoomId.mockResolvedValue(resolves(opts.participants))
-  mocked.participants.getParticipantById.mockResolvedValue(
-    opts.restoredParticipant
-      ? resolves(opts.restoredParticipant)
-      : resolves(null, { message: 'not found' }),
+  mocked.rooms.setRoomRequireApproval.mockResolvedValue(
+    opts.approvalToggleFails ? resolves(null, { message: 'update failed' }) : resolves(null),
   )
+  mocked.participants.getParticipantsByRoomId.mockResolvedValue(resolves(opts.participants))
+  // The waiting screen re-reads its own row: the first read is the restored one,
+  // later reads return whatever `refreshedParticipant` says.
+  const statusHandler: { current: (() => void) | null } = { current: null }
+  let byIdCalls = 0
+  mocked.participants.getParticipantById.mockImplementation(async () => {
+    byIdCalls += 1
+    const usesRefresh =
+      opts.refreshedParticipant !== undefined &&
+      (opts.restoredParticipant ? byIdCalls > 1 : true)
+    const picked = usesRefresh ? opts.refreshedParticipant : opts.restoredParticipant
+    return picked ? resolves(picked) : resolves(null, { message: 'not found' })
+  })
   mocked.participants.getParticipantByRoomAndName.mockResolvedValue(
-    opts.nameTaken ? resolves({ id: 'someone-else' }) : resolves(null),
+    resolves(
+      opts.existingClaim ??
+        (opts.nameTaken ? { id: 'someone-else', status: 'approved', is_host: false } : null),
+    ),
   )
   mocked.participants.countParticipantsByRoomId.mockResolvedValue(
-    resolves(opts.participants.map((p) => ({ id: p.id }))),
+    resolves(opts.participants.filter((p) => p.status === 'approved').map((p) => ({ id: p.id }))),
   )
+  mocked.participants.approveParticipant.mockResolvedValue(resolves(null))
+  mocked.participants.rejectParticipant.mockResolvedValue(resolves(null))
+  mocked.participants.resubmitJoinRequest.mockResolvedValue(resolves(null))
+  mocked.participants.removeParticipant.mockResolvedValue(resolves(null))
+  mocked.participants.subscribeToParticipantStatus.mockImplementation(((
+    _participantId: string,
+    onStatusChange: () => void,
+  ) => {
+    statusHandler.current = onStatusChange
+    return { topic: 'participant-status:x' }
+  }) as any)
   mocked.participants.createParticipant.mockResolvedValue(
     opts.joinFails
       ? resolves(null, { message: 'insert failed' })
@@ -102,7 +138,11 @@ function arrangeRoomPage(overrides: RoomOverrides = {}) {
     localStorage.setItem(`participant_${mockInviteCode}`, opts.savedParticipantId)
   }
 
-  return opts
+  return {
+    ...opts,
+    /** Fire the realtime UPDATE a waiting participant is listening for. */
+    emitStatusChange: () => statusHandler.current?.(),
+  }
 }
 
 const renderRoom = () => render(<RoomPage />)
@@ -110,7 +150,7 @@ const renderRoom = () => render(<RoomPage />)
 const joinAs = async (name: string) => {
   const user = userEvent.setup()
   await user.type(screen.getByPlaceholderText('e.g., John Doe'), name)
-  await user.click(screen.getByRole('button', { name: /Join as Participant/ }))
+  await user.click(screen.getByRole('button', { name: /Join as Participant|Request to Join/ }))
 }
 
 beforeEach(() => {
@@ -163,6 +203,7 @@ describe('RoomPage — joining', () => {
       room_id: 'room-1',
       display_name: 'Alex',
       is_host: true,
+      status: 'approved',
     })
     expect(localStorage.getItem('participant_ABC123')).toBe('host-1')
 
@@ -250,6 +291,250 @@ describe('RoomPage — joining', () => {
     await waitFor(() => {
       expect(localStorage.getItem('participant_ABC123')).toBeNull()
     })
+  })
+})
+
+describe('RoomPage — host approval mode', () => {
+  it('TC-PLAN159: a gated room sends a request instead of entering the session', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      participants: [aHost()],
+      createdParticipant: aPendingParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+    await screen.findByText('Join Planning Poker')
+    expect(screen.getByText(/Host approval required:/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Join as Observer/ })).toBeDisabled()
+
+    await joinAs('Sam')
+
+    expect(mocked.participants.createParticipant).toHaveBeenCalledWith({
+      room_id: 'room-1',
+      display_name: 'Sam',
+      is_host: false,
+      status: 'pending',
+    })
+    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
+    expect(localStorage.getItem('participant_ABC123')).toBe('participant-2')
+    // The session stays hidden until the Host says yes
+    expect(mocked.topics.getTopicsByRoomId).not.toHaveBeenCalled()
+    expect(mocked.rooms.subscribeToRoomEvents).not.toHaveBeenCalled()
+    expect(screen.queryByText('Cast Your Vote')).not.toBeInTheDocument()
+  })
+
+  it('TC-PLAN160: keeps a restored pending row on the waiting screen', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'participant-2',
+      restoredParticipant: aPendingParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+
+    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
+    expect(screen.queryByText('Join Planning Poker')).not.toBeInTheDocument()
+    expect(mocked.participants.subscribeToParticipantStatus).toHaveBeenCalledWith(
+      'participant-2',
+      expect.any(Function),
+    )
+  })
+
+  it('TC-PLAN161: enters the room the moment the row turns approved', async () => {
+    const arranged = arrangeRoomPage({
+      room: anApprovalRoom(),
+      participants: [aHost()],
+      createdParticipant: aPendingParticipant({ id: 'participant-2', display_name: 'Sam' }),
+      refreshedParticipant: aParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+    await screen.findByText('Join Planning Poker')
+    await joinAs('Sam')
+    await screen.findByText('Waiting for approval')
+
+    act(() => arranged.emitStatusChange())
+
+    expect(await screen.findByText('Waiting for host to select a topic...')).toBeInTheDocument()
+    expect(mocked.participants.unsubscribeFromParticipantStatus).toHaveBeenCalled()
+    expect(mocked.topics.getTopicsByRoomId).toHaveBeenCalledWith('room-1')
+  })
+
+  it('TC-PLAN162: shows the host the request and approves it', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'host-1',
+      restoredParticipant: aHost(),
+      participants: [aHost(), aPendingParticipant()],
+    })
+
+    renderRoom()
+
+    expect(await screen.findByText('Join requests (1)')).toBeInTheDocument()
+    expect(screen.getByText('Waiting Wendy')).toBeInTheDocument()
+    // Waiting rows never enter the roster
+    expect(screen.getByText('Participants (1)')).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+
+    await waitFor(() =>
+      expect(mocked.participants.approveParticipant).toHaveBeenCalledWith('participant-9'),
+    )
+  })
+
+  it('TC-PLAN163: lets the host reject a request', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'host-1',
+      restoredParticipant: aHost(),
+      participants: [aHost(), aPendingParticipant()],
+    })
+
+    renderRoom()
+    await screen.findByText('Join requests (1)')
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+
+    await waitFor(() =>
+      expect(mocked.participants.rejectParticipant).toHaveBeenCalledWith('participant-9'),
+    )
+    expect(mocked.participants.removeParticipant).not.toHaveBeenCalled()
+  })
+
+  it('TC-PLAN164: hides the access panel from an approved member', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'participant-1',
+      restoredParticipant: aParticipant(),
+      participants: [aHost(), aParticipant(), aPendingParticipant()],
+      topics: [anActiveTopic()],
+    })
+
+    renderRoom()
+
+    expect(await screen.findByText('Cast Your Vote')).toBeInTheDocument()
+    expect(screen.queryByText('Room Access')).not.toBeInTheDocument()
+    expect(screen.getByText('Participants (2)')).toBeInTheDocument()
+  })
+
+  it('TC-PLAN165: switches the gate for the room', async () => {
+    arrangeRoomPage({
+      savedParticipantId: 'host-1',
+      restoredParticipant: aHost(),
+      participants: [aHost()],
+    })
+
+    renderRoom()
+    await screen.findByText('Room Access')
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('checkbox', { name: 'Require host approval to join' }))
+
+    await waitFor(() =>
+      expect(mocked.rooms.setRoomRequireApproval).toHaveBeenCalledWith('room-1', true),
+    )
+    expect(screen.getByText('Join requests (0)')).toBeInTheDocument()
+  })
+
+  it('TC-PLAN166: rolls the toggle back when the room row cannot be saved', async () => {
+    arrangeRoomPage({
+      approvalToggleFails: true,
+      savedParticipantId: 'host-1',
+      restoredParticipant: aHost(),
+      participants: [aHost()],
+    })
+
+    renderRoom()
+    await screen.findByText('Room Access')
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('checkbox', { name: 'Require host approval to join' }))
+
+    expect(
+      await screen.findByText('Failed to change the access setting. Please try again.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: 'Require host approval to join' }),
+    ).not.toBeChecked()
+  })
+
+  it('TC-PLAN167: a declined request can be sent again', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'participant-2',
+      restoredParticipant: aRejectedParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+
+    expect(await screen.findByText('Request not approved')).toBeInTheDocument()
+    expect(mocked.topics.getTopicsByRoomId).not.toHaveBeenCalled()
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Request to join again/ }))
+
+    await waitFor(() =>
+      expect(mocked.participants.resubmitJoinRequest).toHaveBeenCalledWith('participant-2'),
+    )
+    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
+  })
+
+  it('TC-PLAN168: cancelling withdraws the request and frees the name', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      savedParticipantId: 'participant-2',
+      restoredParticipant: aPendingParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+    await screen.findByText('Waiting for approval')
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Cancel request' }))
+
+    await waitFor(() =>
+      expect(mocked.participants.removeParticipant).toHaveBeenCalledWith('participant-2'),
+    )
+    expect(await screen.findByText('Join Planning Poker')).toBeInTheDocument()
+    expect(localStorage.getItem('participant_ABC123')).toBeNull()
+  })
+
+  it('TC-PLAN169: re-opens this browser’s own pending row instead of a duplicate', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      participants: [aHost()],
+      existingClaim: { id: 'participant-2', status: 'pending', is_host: false },
+      refreshedParticipant: aPendingParticipant({ id: 'participant-2', display_name: 'Sam' }),
+    })
+
+    renderRoom()
+    await screen.findByText('Join Planning Poker')
+    await joinAs('Sam')
+
+    expect(mocked.participants.createParticipant).not.toHaveBeenCalled()
+    expect(mocked.participants.resubmitJoinRequest).toHaveBeenCalledWith('participant-2')
+    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
+  })
+
+  it('TC-PLAN170: the first member still becomes host in a gated room', async () => {
+    arrangeRoomPage({
+      room: anApprovalRoom(),
+      createdParticipant: aHost(),
+    })
+
+    renderRoom()
+    await screen.findByText('Join Planning Poker')
+    await joinAs('Alex')
+
+    expect(mocked.participants.createParticipant).toHaveBeenCalledWith({
+      room_id: 'room-1',
+      display_name: 'Alex',
+      is_host: true,
+      status: 'approved',
+    })
+    expect(await screen.findByText('👑 Host')).toBeInTheDocument()
   })
 })
 

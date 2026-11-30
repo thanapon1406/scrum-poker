@@ -1,6 +1,6 @@
 import { supabaseMock } from '@/lib/__mocks__/supabase'
 import * as roomsService from '@/services/rooms.service'
-import { aRoom } from '../../helpers/factories'
+import { aRoom, anApprovalRoom } from '../../helpers/factories'
 
 jest.mock('@/lib/supabase')
 
@@ -17,9 +17,22 @@ describe('createRoom', () => {
 
     expect(result).toEqual({ data: room, error: null })
     const builder = supabaseMock.builderFor('rooms')
-    expect(builder.insert).toHaveBeenCalledWith({ invite_code: 'ABC123' })
+    expect(builder.insert).toHaveBeenCalledWith({ invite_code: 'ABC123', require_approval: false })
     expect(builder.select).toHaveBeenCalled()
     expect(builder.single).toHaveBeenCalled()
+  })
+
+  it('TC-PLAN037b: stores require_approval when the host opts into approval mode', async () => {
+    const room = anApprovalRoom()
+    supabaseMock.configure({ rooms: { data: room, error: null } })
+
+    const result = await roomsService.createRoom('ABC123', true)
+
+    expect(supabaseMock.builderFor('rooms').insert).toHaveBeenCalledWith({
+      invite_code: 'ABC123',
+      require_approval: true,
+    })
+    expect(result.data).toEqual(room)
   })
 
   it('TC-PLAN038: propagates the query error', async () => {
@@ -45,6 +58,26 @@ describe('getRoomByInviteCode', () => {
     expect(builder.eq).toHaveBeenCalledWith('invite_code', 'ABC123')
     expect(builder.single).toHaveBeenCalled()
     expect(result.data).toEqual(room)
+  })
+})
+
+describe('setRoomRequireApproval', () => {
+  it('TC-PLAN039b: turns the join-approval gate on for the room', async () => {
+    supabaseMock.configure({ rooms: { data: null, error: null } })
+
+    await roomsService.setRoomRequireApproval('room-1', true)
+
+    const builder = supabaseMock.builderFor('rooms')
+    expect(builder.update).toHaveBeenCalledWith({ require_approval: true })
+    expect(builder.eq).toHaveBeenCalledWith('id', 'room-1')
+  })
+
+  it('TC-PLAN039c: reports the query error so the caller can roll the toggle back', async () => {
+    supabaseMock.configure({ rooms: { data: null, error: { message: 'rls denied' } } })
+
+    const result = await roomsService.setRoomRequireApproval('room-1', false)
+
+    expect(result.error).toEqual({ message: 'rls denied' })
   })
 })
 
