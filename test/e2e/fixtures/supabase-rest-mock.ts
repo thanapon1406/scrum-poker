@@ -49,9 +49,9 @@ const nowIso = () => new Date().toISOString()
 const withDefaults = (table: TableName, row: Partial<Row> = {}): Row => {
   switch (table) {
     case 'rooms':
-      return { id: uuid(), is_active: true, created_at: nowIso(), updated_at: nowIso(), ...row }
+      return { id: uuid(), is_active: true, require_approval: false, created_at: nowIso(), updated_at: nowIso(), ...row }
     case 'participants':
-      return { id: uuid(), is_host: false, joined_at: nowIso(), last_seen_at: nowIso(), ...row }
+      return { id: uuid(), is_host: false, status: 'approved', joined_at: nowIso(), last_seen_at: nowIso(), ...row }
     case 'topics':
       return {
         id: uuid(),
