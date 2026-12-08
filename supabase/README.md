@@ -21,6 +21,10 @@
 8. **Repeat steps 2-6** for `supabase/migrations/003_public_api_grants.sql` to set up public API grants
 9. **Repeat steps 2-6** for `supabase/migrations/004_add_topic_timer_fields.sql` to add timer fields to topics
 10. **Repeat steps 2-6** for `supabase/migrations/005_add_overtime_flag.sql` to add overtime flag
+11. **Repeat steps 2-6** for `supabase/migrations/006_add_host_approval.sql` to add
+    `rooms.require_approval` and `participants.status`. **This one is required**: without it
+    `createRoom` writes an unknown column and room creation fails outright. Existing rooms
+    are unaffected — the defaults are `require_approval = false` and `status = 'approved'`.
 
 #### Option B: Using Supabase CLI (Advanced)
 ```bash

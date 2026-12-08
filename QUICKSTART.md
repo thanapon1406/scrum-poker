@@ -27,6 +27,10 @@ Skip to Step 3 if you already have a Supabase project.
 3. Copy the contents of `supabase/migrations/001_initial_schema.sql`
 4. Paste and click **"Run"**
 5. You should see "Success. No rows returned"
+6. **Repeat step 2–5** for `002_enable_realtime.sql`, `003_public_api_grants.sql`,
+   `004_add_topic_timer_fields.sql`, `005_add_overtime_flag.sql` and
+   `006_add_host_approval.sql`, in that order — the last one is required or room creation
+   fails on the missing `require_approval` column
 
 ✅ Your database is ready!
 

@@ -2,7 +2,7 @@
 
 Every automated test carries a stable identifier `TC-PLAN###`. The registry below is
 generated from the test files (`node test/scripts/generate-test-cases.mjs`) and is the
-single source of truth for the next free ID: **next free ID: TC-PLAN189**.
+single source of truth for the next free ID: **next free ID: TC-PLAN221**.
 Never renumber or reuse existing IDs.
 
 | Test Case ID | Description | File |
@@ -61,10 +61,21 @@ Never renumber or reuse existing IDs.
 | TC-PLAN052 | deletes all votes for the topic | `test/unit/services/votes.service.test.ts` |
 | TC-PLAN053 | selects all participants for the room, in join order | `test/unit/services/participants.service.test.ts` |
 | TC-PLAN054 | fetches a single participant by id | `test/unit/services/participants.service.test.ts` |
-| TC-PLAN055 | looks up the id by room and display name, allowing no match | `test/unit/services/participants.service.test.ts` |
-| TC-PLAN056 | selects ids for the room so the caller can count them | `test/unit/services/participants.service.test.ts` |
-| TC-PLAN057 | inserts the participant and returns the created row | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN055 | looks up id/status by room and display name, allowing no match | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN056 | counts only approved members so a waiting row cannot claim the host role | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN057 | defaults a new row to approved and returns the created row | `test/unit/services/participants.service.test.ts` |
 | TC-PLAN058 | updates the display name, scoped to the participant id | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN210 | stores require_approval when the host opts into approval mode | `test/unit/services/rooms.service.test.ts` |
+| TC-PLAN211 | turns the join-approval gate on for the room | `test/unit/services/rooms.service.test.ts` |
+| TC-PLAN212 | reports the query error so the caller can roll the toggle back | `test/unit/services/rooms.service.test.ts` |
+| TC-PLAN213 | filters a single status slice of the room, in join order | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN214 | keeps an explicit pending status for a gated room | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN215 | sets the status to approved, scoped to the participant id | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN216 | keeps the row and marks it rejected instead of deleting it | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN217 | moves a declined request back to pending with a fresh joined_at | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN218 | deletes the row so the display name is free again | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN219 | watches only this participant row for updates | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN220 | removes the given channel | `test/unit/services/participants.service.test.ts` |
 | TC-PLAN059 | renders the value and the estimate time for numeric cards | `test/unit/components/VotingCard.test.tsx` |
 | TC-PLAN060 | renders the "1/2" card with its fractional estimate | `test/unit/components/VotingCard.test.tsx` |
 | TC-PLAN061 | hides the estimate for the unknown card | `test/unit/components/VotingCard.test.tsx` |
@@ -138,6 +149,13 @@ Never renumber or reuse existing IDs.
 | TC-PLAN129 | copies a text summary of every topic to the clipboard | `test/unit/components/SessionSummary.test.tsx` |
 | TC-PLAN130 | prints the summary in a new window | `test/unit/components/SessionSummary.test.tsx` |
 | TC-PLAN131 | closes when the close action is used | `test/unit/components/SessionSummary.test.tsx` |
+| TC-PLAN202 | describes the open policy and hides the request list when approval is off | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN203 | reports the toggle value back to the page | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN204 | cannot be toggled while the room row is being saved | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN205 | shows an empty request list when nobody is waiting | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN206 | lists every waiting participant with approve and reject actions | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN207 | locks the buttons of the request currently being updated | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN208 | badges the host with the number of pending requests | `test/unit/components/AccessControlPanel.test.tsx` |
 | TC-PLAN132 | renders the hero and both actions | `test/unit/app/home-page.test.tsx` |
 | TC-PLAN133 | normalizes the invite code to uppercase while typing | `test/unit/app/home-page.test.tsx` |
 | TC-PLAN134 | refuses to join without an invite code | `test/unit/app/home-page.test.tsx` |
@@ -180,6 +198,19 @@ Never renumber or reuse existing IDs.
 | TC-PLAN186 | reports the failure through the real console.error collaborator | `test/unit/app/room-invite.test.tsx` |
 | TC-PLAN187 | calls the mocked rooms.service exactly once with the generated code | `test/unit/app/room-invite.test.tsx` |
 | TC-PLAN188 | joins a room using a randomly generated invite code | `test/unit/app/room-invite.test.tsx` |
+| TC-PLAN190 | a gated room sends a request instead of entering the session | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN191 | keeps a restored pending row on the waiting screen | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN192 | enters the room the moment the row turns approved | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN193 | shows the host the request and approves it | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN194 | lets the host reject a request | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN195 | hides the access panel from an approved member | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN196 | switches the gate for the room | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN197 | rolls the toggle back when the room row cannot be saved | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN198 | a declined request can be sent again | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN199 | cancelling withdraws the request and frees the name | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN200 | re-opens this browser’s own pending row instead of a duplicate | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN201 | the first member still becomes host in a gated room | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN209 | creates a gated room when the approval checkbox is ticked | `test/unit/app/home-page.test.tsx` |
 | TC-PLAN168 | shows the hero and both actions | `test/e2e/home.spec.ts` |
 | TC-PLAN169 | uppercases the invite code while typing | `test/e2e/home.spec.ts` |
 | TC-PLAN170 | refuses to join without a code | `test/e2e/home.spec.ts` |
@@ -196,4 +227,4 @@ Never renumber or reuse existing IDs.
 | TC-PLAN181 | leaving returns to the home page | `test/e2e/planning-session.spec.ts` |
 | TC-PLAN182 | guest vote is combined into the revealed result | `test/e2e/planning-session.spec.ts` |
 
-**Total: 188 test cases**
+**Total: 219 test cases**

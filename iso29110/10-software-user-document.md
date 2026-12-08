@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Document** | ISO/IEC 29110 Basic profile — SI Delivery work product (Software User Document) |
-| **Version / Date** | 1.0 — 2026-10-06 |
+| **Version / Date** | 1.1 — 2026-12-08 |
 
 A free, sign-up-free planning poker app for agile teams. Everything happens in your
 browser — nothing to install.
@@ -11,9 +11,11 @@ browser — nothing to install.
 ## 1. Start a session (host)
 
 1. Open the app. Click **🎲 Create Room** — an invite code is generated automatically and
-   you land on the room join screen.
+   you land on the room join screen. Tick **Require my approval to join** first if this
+   session is sensitive (you can also switch it on later inside the room — see §4).
 2. Enter your **display name** (at least 2 characters) and click **👤 Join as Participant**.
-   As the first person in the room you automatically become the **host** 👑.
+   As the first person in the room you automatically become the **host** 👑 — the approval
+   gate never blocks you.
 3. Copy the invite link from the room header (clipboard icon) and share it with your team,
    or simply tell them the **room code** shown in the header.
 
@@ -26,8 +28,17 @@ doesn't matter) and click **🚪 Join Room**. Then enter your display name and j
 
 **Watching only?** Enter your name and click **👁️ Join as Observer (View Only)** — you see
 everything but cannot vote or change anything. An observer badge shows on your session.
+Observers are not available in a room that requires host approval, because there would be
+nothing for the host to approve.
 
 > Names must be unique inside a room. If yours is taken, pick another one.
+
+**If the room requires approval**, the join button reads **👤 Request to Join** and an amber
+notice explains the gate. After you submit you see **Waiting for approval** — the topics,
+the participant list and every score stay hidden until the host lets you in, and you enter
+automatically the moment they do. From that screen you can **📨 Send the request again** or
+**Cancel request** (canceling frees your display name). If the host declines, you see
+**Request not approved** with the choice to ask again or leave.
 
 ## 3. Voting (participants)
 
@@ -39,6 +50,13 @@ everything but cannot vote or change anything. An observer badge shows on your s
 3. Changed your mind? Just click another card before the reveal; your vote is updated.
 
 ## 4. Running the session (host)
+
+- **Room access:** the **Room Access** card at the top of the left column holds the
+  *Require my approval to join* switch and the **Join requests** list. Each waiting person
+  shows their name with **Approve** and **Reject**; a badge counts how many are waiting.
+  Turning the switch on affects people who join afterwards — members already in the room are
+  untouched. If saving the setting fails, the switch returns to its previous position and a
+  dismissible error appears above the board.
 
 - **Topics:** add a topic with a title and optional description in *Topics / Stories*.
   Click a topic in the list to make it the active one (marked **Active**). Delete a topic
@@ -72,9 +90,20 @@ everything but cannot vote or change anything. An observer badge shows on your s
 | Participant list/results don't update | Your connection may have dropped — reload the page; you'll rejoin automatically. |
 | "Copy Image" fails | Your browser blocked clipboard access — use a screenshot instead, or try Chrome/Edge. |
 | Timer shows "Overtime" | That's by design — the discussion ran over the allotted time. |
+| Stuck on "Waiting for approval" | The host has not approved you yet — the screen updates by itself. Use **Send the request again** if the host missed it, or ask them in your team channel. |
+| Join requests don't appear for the host | The host must be in the room with the tab open; the list updates over the realtime connection. Reload the host's page. |
+| "Failed to change the access setting" | The write to the room row failed (network or an unapplied migration). Retry; if it repeats, apply migration `006_add_host_approval.sql` to the Supabase project. |
 
 ## 7. Privacy
 
 No accounts, no personal data: rooms store only the invite code, display names, topics,
-votes and timings. Rooms are removed after inactivity. Do not put sensitive information
-into topic titles, descriptions, or notes.
+votes, timings and the approval setting (`require_approval`) plus each person's admission
+status (`pending` / `approved` / `rejected`). Nothing identifying — e-mail, phone, employee
+ID, IP address — is collected, and a rejected name stays reserved until its owner withdraws
+the request. Rooms are removed after inactivity. Do not put sensitive information into
+topic titles, descriptions, or notes.
+
+> **What the approval mode does and does not do.** It decides who may *see the session in
+> the app*. It is enforced by the application, not by the database, so it is a facilitation
+> control for honest meetings — not a confidentiality boundary against a determined user who
+> queries the data store directly. For genuinely sensitive material, use a private channel.

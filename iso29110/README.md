@@ -46,7 +46,10 @@ Supporting artefacts that live outside this folder:
 
 - **Software Component** (the SI "construction" work product) — the repository itself
 - **Test specification & registry** — [`../test/TEST-DOCUMENT.md`](../test/TEST-DOCUMENT.md),
-  [`../test/TEST-CASES.md`](../test/TEST-CASES.md) (182 automated cases, `TC-PLAN###`)
+  [`../test/TEST-CASES.md`](../test/TEST-CASES.md) (219 automated cases, `TC-PLAN###`,
+  regenerated with `node test/scripts/generate-test-cases.mjs`)
+- **Requirements master copy** — the LaTeX SRS `CVA-SRS-01` v1.0 (Overleaf project
+  `clear-vote-srs-v1.0`), of which `07-…md` is the repository mirror
 - **Architecture details** — [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
 
 ## 3. How to use this suite for the thesis journey
@@ -67,6 +70,10 @@ Supporting artefacts that live outside this folder:
 - Product: Clear Vote Application — realtime estimation for agile teams, no sign-up
 - Stack: Next.js 14 (App Router), React 18, TypeScript, TailwindCSS, Supabase
   (PostgreSQL + Realtime), Vercel
-- Quality gates: Jest 29 (179 runs / 167 unit cases), Playwright 1.63 (15 E2E cases),
-  182 registered test cases, 90.6 % statement coverage, type-check + ESLint clean
-- Document baseline date: 2026-10-06
+- Quality gates (re-run 2026-12-08): Jest 29 — 19 suites / 216 runs passing, Playwright —
+  15 E2E cases passing, 219 registered test cases, 89.17 % statement coverage
+  (`lib` 100 %), type-check + ESLint clean
+- Requirements: FR-01 – FR-20 and FR-22 – FR-27 (FR-21 reserved-unused), NFR-01 – NFR-13;
+  open deviations D-01…D-06 tracked in the SRS §5.1 and in CR-005…CR-009
+- Document baseline dates: 2026-10-06 (v1.0 set) → 2026-12-08 (v1.1 revision after the
+  host-approval feature and the claim reconciliation)

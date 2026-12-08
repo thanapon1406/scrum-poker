@@ -81,3 +81,65 @@
   `page.reload()` (mirrors production behaviour on connection loss); the subscription
   contract itself is pinned at unit level (TC-PLAN040–041).
 - **Evidence:** TC-PLAN182 (host reloads to pick up the guest vote) passes.
+
+## PR-006 — Votes realtime subscription is not scoped to the room — open
+
+- **Found:** 2026-12-08, code audit while aligning the SRS with the implementation
+- **Severity:** medium (correctness of the secrecy claim, not a crash)
+- **Affected:** `services/rooms.service.ts` (`subscribeToRoomEvents`, third listener),
+  FR-17, FR-26, IF-CO-3, NFR-04
+- **Description:** the `postgres_changes` listener for the `votes` table is registered
+  without a `filter`, so vote events from **every** room are delivered to every connected
+  client, which contradicts the per-room scoping the secrecy requirement assumes. The UI
+  ignores foreign events, so no user-visible defect appears, but the payload is present.
+- **Root cause & fix:** omission when the listener was written; the fix is
+  `filter: \`topic_id=eq.${topicId}\`` (or a room-scoped relation) plus re-pinning
+  TC-PLAN040–041. **Not yet fixed** — it changes the subscription contract, so it is
+  batched with the CR-009 decisions.
+- **Evidence:** recorded as deviation D-02 in SRS §5.1 and as risk R-09; test T3
+  (Data Leakage) must be re-run after the fix.
+
+## PR-007 — Duplicate test-case identifiers introduced with the approval-mode suite — fixed
+
+- **Found:** 2026-12-08, traceability check while updating documents 09 and 11
+- **Severity:** medium (documentation integrity, no runtime effect)
+- **Affected:** `test/unit/app/room-page.test.tsx`, `test/unit/components/AccessControlPanel.test.tsx`,
+  the three service/component suites added for FR-22 – FR-27
+- **Description:** the 31 new cases were first numbered TC-PLAN159–170 and TC-PLAN200–206,
+  which collided with the already registered keep-alive route cases (TC-PLAN159–167) and
+  the E2E home cases (TC-PLAN170); a second collision was produced by an in-file
+  renumbering script that applied its substitutions sequentially.
+- **Root cause & fix:** the next free ID was read from the last number in a single test
+  file instead of from the registry (which reported next free = TC-PLAN189). All 31 cases
+  were renumbered into the free range **TC-PLAN190 – TC-PLAN220** with a per-file,
+  line-ordered rewrite, and the registry was rebuilt with
+  `node test/scripts/generate-test-cases.mjs`.
+- **Evidence:** duplicate scan over `test/unit` + `test/e2e` returns no repeated ID except
+  the pre-existing index lines in `room-invite.test.tsx`; registry total 219 cases,
+  next free ID TC-PLAN221; Jest 216/216 and Playwright 15/15 pass.
+
+## PR-008 — Registry gap at TC-PLAN189 — open (accepted)
+
+- **Found:** 2026-12-08, registry regeneration
+- **Severity:** low
+- **Affected:** `test/TEST-CASES.md`
+- **Description:** the generator warns of a gap at TC-PLAN189: the identifier was reserved
+  in the 2026-10 baseline but no test carries it.
+- **Root cause & fix:** none applied — per the append-only rule the ID stays unused rather
+  than being reused, so future readers do not mistake it for a retired case.
+- **Evidence:** generator warning "gaps in ID sequence: TC-PLAN189"; noted in document 09 §9.1.
+
+## PR-009 — Database-level secrecy (FR-26) not satisfied by the shipped policies — open
+
+- **Found:** 2026-12-08, audit of `supabase/migrations/001_initial_schema.sql`
+- **Severity:** high for claims, low for functionality
+- **Affected:** all four tables' policies, FR-26, NFR-04, SDD D1
+- **Description:** RLS is enabled but every policy is `USING (true)` / `WITH CHECK (true)`,
+  and the client authenticates with the anon key, so a direct REST call can read unrevealed
+  vote values. The Day-1 SRS described this as already enforced by the database.
+- **Root cause & fix:** the design predates any per-user identity; a genuine data-layer
+  guard needs Supabase Auth (which conflicts with the no-login premise) or a server-side
+  API tier with a service key. Decision tracked as CR-009(2); meanwhile FR-26 is stated as
+  a requirement, D-01 records the gap, and the paper/proposal describe application-layer
+  gating.
+- **Evidence:** SRS §5.1 D-01; risk R-08; test T3 result pending.

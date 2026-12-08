@@ -133,23 +133,38 @@ sequenceDiagram
     AG-->>C: 200 OK (Room UUID fetched)
     
     Note over C: Participant enters display name
-    C->>AG: POST /rest/v1/participants<br/>Body: { room_id, display_name, is_host: false }
-    
+    C->>AG: GET /rest/v1/participants?room_id=eq.[code]&display_name=eq.[name]&select=id,status,is_host
+    AG-->>C: Existing claim or none
+    Note over C: If the claim is approved -> reject the name.<br/>If pending/rejected and it is this browser's<br/>own row -> resume that request instead.
+    C->>AG: POST /rest/v1/participants<br/>Body: { room_id, display_name, is_host, status }
+    Note over C, DB: status = 'pending' when rooms.require_approval = true<br/>and the joiner is not the host, else 'approved'
+
     AG->>DB: INSERT INTO participants
     Note over AG, DB: Check UNIQUE(room_id, display_name) constraint
-    
+
     alt Name collision detected
         DB-->>AG: Error: Duplicate entry
         AG-->>C: 409 Conflict (Prompt user to pick a new name)
-    else Name is unique
+    else Row created
         DB-->>AG: Return participant record
-        AG-->>C: 201 Joined Successfully
-        
+        AG-->>C: 201 Created
+
         DB->>RT: CDC Trigger: INSERT participant
         RT-->>C: Broadcast: 'postgres_changes' (participant joined)
-        Note over C: React state updates; Host sees new participant
-        
-        C->>RT: subscribe() to room channel
+        Note over C: React state updates; Host sees the new row
+
+        alt status = 'pending' (approval mode)
+            Note over C: Waiting screen only.<br/>No topics, roster, votes or session state<br/>are requested and no room channel is opened.
+            C->>RT: subscribe() to participant-status:[id] (row-scoped)
+            Note over C, RT: Host acts in the Room Access panel
+            C->>AG: PATCH /rest/v1/participants?id=eq.[id]<br/>Body: { status: 'approved' } (or 'rejected' / DELETE to withdraw)
+            AG->>DB: UPDATE participants
+            DB->>RT: CDC Trigger: UPDATE participant
+            RT-->>C: Own-row change observed (or 3s fallback read)
+            Note over C: Approved -> enter the room and subscribe normally
+        else status = 'approved'
+            C->>RT: subscribe() to room channel
+        end
     end
     end
 
@@ -234,17 +249,25 @@ User enters invite code
     ↓
 Redirect to /room/[inviteCode]
     ↓
-Fetch room by invite_code
+Fetch room by invite_code  (carries require_approval)
     ↓
 User enters display name
     ↓
-Check if name is unique in this room
+Look up the name → (id, status, is_host)
+    ├─ approved by someone else  → "name already taken"
+    └─ pending / rejected (own row) → resume or re-open that request
     ↓
-Insert into 'participants' table (is_host = false)
+Count approved participants → 0 means this joiner becomes Host
     ↓
-Subscribe to real-time channels
+Insert into 'participants' (is_host, status = pending if the room gates and not host)
     ↓
-Load existing participants, topics, votes
+status = approved → subscribe to room channel, load participants/topics/votes
+status = pending  → waiting screen only; subscribe to participant-status:[id]
+                    (row-scoped) + re-read the row every 3 s; load NO room data
+    ↓
+Host approves → the applicant's own-row event fires → enter the room normally
+Host rejects  → declined screen → request again (status back to pending)
+                or withdraw (row deleted, name freed)
 ```
 
 ### 3. Voting Flow

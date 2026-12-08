@@ -73,7 +73,7 @@ describe('HomePage', () => {
     expect(mockedCreateRoom).toHaveBeenCalledTimes(1)
   })
 
-  it('TC-PLAN136b: creates a gated room when the approval checkbox is ticked', async () => {
+  it('TC-PLAN209: creates a gated room when the approval checkbox is ticked', async () => {
     const user = userEvent.setup()
     render(<HomePage />)
 

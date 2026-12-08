@@ -24,7 +24,7 @@ describe('getParticipantsByRoomId', () => {
 })
 
 describe('getParticipantsByStatus', () => {
-  it('TC-PLAN053b: filters a single status slice of the room, in join order', async () => {
+  it('TC-PLAN213: filters a single status slice of the room, in join order', async () => {
     const pending = [aPendingParticipant()]
     supabaseMock.configure({ participants: { data: pending, error: null } })
 
@@ -99,7 +99,7 @@ describe('createParticipant', () => {
     expect(result.data).toEqual(participant)
   })
 
-  it('TC-PLAN057b: keeps an explicit pending status for a gated room', async () => {
+  it('TC-PLAN214: keeps an explicit pending status for a gated room', async () => {
     supabaseMock.configure({ participants: { data: aPendingParticipant(), error: null } })
     const payload = {
       room_id: 'room-1',
@@ -115,7 +115,7 @@ describe('createParticipant', () => {
 })
 
 describe('approveParticipant', () => {
-  it('TC-PLAN057c: sets the status to approved, scoped to the participant id', async () => {
+  it('TC-PLAN215: sets the status to approved, scoped to the participant id', async () => {
     supabaseMock.configure({ participants: { data: null, error: null } })
 
     await participantsService.approveParticipant('participant-9')
@@ -128,7 +128,7 @@ describe('approveParticipant', () => {
 })
 
 describe('rejectParticipant', () => {
-  it('TC-PLAN057d: keeps the row and marks it rejected instead of deleting it', async () => {
+  it('TC-PLAN216: keeps the row and marks it rejected instead of deleting it', async () => {
     supabaseMock.configure({ participants: { data: null, error: null } })
 
     await participantsService.rejectParticipant('participant-9')
@@ -141,7 +141,7 @@ describe('rejectParticipant', () => {
 })
 
 describe('resubmitJoinRequest', () => {
-  it('TC-PLAN057e: moves a declined request back to pending with a fresh joined_at', async () => {
+  it('TC-PLAN217: moves a declined request back to pending with a fresh joined_at', async () => {
     supabaseMock.configure({ participants: { data: null, error: null } })
 
     await participantsService.resubmitJoinRequest('participant-9')
@@ -155,7 +155,7 @@ describe('resubmitJoinRequest', () => {
 })
 
 describe('removeParticipant', () => {
-  it('TC-PLAN057f: deletes the row so the display name is free again', async () => {
+  it('TC-PLAN218: deletes the row so the display name is free again', async () => {
     supabaseMock.configure({ participants: { data: null, error: null } })
 
     await participantsService.removeParticipant('participant-9')
@@ -167,7 +167,7 @@ describe('removeParticipant', () => {
 })
 
 describe('subscribeToParticipantStatus', () => {
-  it('TC-PLAN057g: watches only this participant row for updates', () => {
+  it('TC-PLAN219: watches only this participant row for updates', () => {
     const onStatusChange = jest.fn()
 
     const channel = participantsService.subscribeToParticipantStatus('participant-9', onStatusChange)
@@ -190,7 +190,7 @@ describe('subscribeToParticipantStatus', () => {
 })
 
 describe('unsubscribeFromParticipantStatus', () => {
-  it('TC-PLAN057h: removes the given channel', () => {
+  it('TC-PLAN220: removes the given channel', () => {
     const channel = { topic: 'participant-status:participant-9' }
 
     participantsService.unsubscribeFromParticipantStatus(channel)

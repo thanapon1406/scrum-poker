@@ -22,7 +22,7 @@ describe('createRoom', () => {
     expect(builder.single).toHaveBeenCalled()
   })
 
-  it('TC-PLAN037b: stores require_approval when the host opts into approval mode', async () => {
+  it('TC-PLAN210: stores require_approval when the host opts into approval mode', async () => {
     const room = anApprovalRoom()
     supabaseMock.configure({ rooms: { data: room, error: null } })
 
@@ -62,7 +62,7 @@ describe('getRoomByInviteCode', () => {
 })
 
 describe('setRoomRequireApproval', () => {
-  it('TC-PLAN039b: turns the join-approval gate on for the room', async () => {
+  it('TC-PLAN211: turns the join-approval gate on for the room', async () => {
     supabaseMock.configure({ rooms: { data: null, error: null } })
 
     await roomsService.setRoomRequireApproval('room-1', true)
@@ -72,7 +72,7 @@ describe('setRoomRequireApproval', () => {
     expect(builder.eq).toHaveBeenCalledWith('id', 'room-1')
   })
 
-  it('TC-PLAN039c: reports the query error so the caller can roll the toggle back', async () => {
+  it('TC-PLAN212: reports the query error so the caller can roll the toggle back', async () => {
     supabaseMock.configure({ rooms: { data: null, error: { message: 'rls denied' } } })
 
     const result = await roomsService.setRoomRequireApproval('room-1', false)

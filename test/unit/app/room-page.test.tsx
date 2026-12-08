@@ -295,7 +295,7 @@ describe('RoomPage — joining', () => {
 })
 
 describe('RoomPage — host approval mode', () => {
-  it('TC-PLAN159: a gated room sends a request instead of entering the session', async () => {
+  it('TC-PLAN190: a gated room sends a request instead of entering the session', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       participants: [aHost()],
@@ -323,7 +323,7 @@ describe('RoomPage — host approval mode', () => {
     expect(screen.queryByText('Cast Your Vote')).not.toBeInTheDocument()
   })
 
-  it('TC-PLAN160: keeps a restored pending row on the waiting screen', async () => {
+  it('TC-PLAN191: keeps a restored pending row on the waiting screen', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'participant-2',
@@ -340,7 +340,7 @@ describe('RoomPage — host approval mode', () => {
     )
   })
 
-  it('TC-PLAN161: enters the room the moment the row turns approved', async () => {
+  it('TC-PLAN192: enters the room the moment the row turns approved', async () => {
     const arranged = arrangeRoomPage({
       room: anApprovalRoom(),
       participants: [aHost()],
@@ -360,7 +360,7 @@ describe('RoomPage — host approval mode', () => {
     expect(mocked.topics.getTopicsByRoomId).toHaveBeenCalledWith('room-1')
   })
 
-  it('TC-PLAN162: shows the host the request and approves it', async () => {
+  it('TC-PLAN193: shows the host the request and approves it', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'host-1',
@@ -383,7 +383,7 @@ describe('RoomPage — host approval mode', () => {
     )
   })
 
-  it('TC-PLAN163: lets the host reject a request', async () => {
+  it('TC-PLAN194: lets the host reject a request', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'host-1',
@@ -403,7 +403,7 @@ describe('RoomPage — host approval mode', () => {
     expect(mocked.participants.removeParticipant).not.toHaveBeenCalled()
   })
 
-  it('TC-PLAN164: hides the access panel from an approved member', async () => {
+  it('TC-PLAN195: hides the access panel from an approved member', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'participant-1',
@@ -419,7 +419,7 @@ describe('RoomPage — host approval mode', () => {
     expect(screen.getByText('Participants (2)')).toBeInTheDocument()
   })
 
-  it('TC-PLAN165: switches the gate for the room', async () => {
+  it('TC-PLAN196: switches the gate for the room', async () => {
     arrangeRoomPage({
       savedParticipantId: 'host-1',
       restoredParticipant: aHost(),
@@ -438,7 +438,7 @@ describe('RoomPage — host approval mode', () => {
     expect(screen.getByText('Join requests (0)')).toBeInTheDocument()
   })
 
-  it('TC-PLAN166: rolls the toggle back when the room row cannot be saved', async () => {
+  it('TC-PLAN197: rolls the toggle back when the room row cannot be saved', async () => {
     arrangeRoomPage({
       approvalToggleFails: true,
       savedParticipantId: 'host-1',
@@ -460,7 +460,7 @@ describe('RoomPage — host approval mode', () => {
     ).not.toBeChecked()
   })
 
-  it('TC-PLAN167: a declined request can be sent again', async () => {
+  it('TC-PLAN198: a declined request can be sent again', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'participant-2',
@@ -481,7 +481,7 @@ describe('RoomPage — host approval mode', () => {
     expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
   })
 
-  it('TC-PLAN168: cancelling withdraws the request and frees the name', async () => {
+  it('TC-PLAN199: cancelling withdraws the request and frees the name', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       savedParticipantId: 'participant-2',
@@ -501,7 +501,7 @@ describe('RoomPage — host approval mode', () => {
     expect(localStorage.getItem('participant_ABC123')).toBeNull()
   })
 
-  it('TC-PLAN169: re-opens this browser’s own pending row instead of a duplicate', async () => {
+  it('TC-PLAN200: re-opens this browser’s own pending row instead of a duplicate', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       participants: [aHost()],
@@ -518,7 +518,7 @@ describe('RoomPage — host approval mode', () => {
     expect(await screen.findByText('Waiting for approval')).toBeInTheDocument()
   })
 
-  it('TC-PLAN170: the first member still becomes host in a gated room', async () => {
+  it('TC-PLAN201: the first member still becomes host in a gated room', async () => {
     arrangeRoomPage({
       room: anApprovalRoom(),
       createdParticipant: aHost(),

@@ -71,7 +71,7 @@ automated test cases registered in this document's case inventory.
 
 | Level | Tooling | Target | Identifier range |
 | --- | --- | --- | --- |
-| Component / Unit | Jest 29 + React Testing Library 14 (jsdom) | Pure functions, service query contracts, component behaviour, page orchestration, API route | TC-PLAN001 – TC-PLAN167, TC-PLAN183 – TC-PLAN188 |
+| Component / Unit | Jest 29 + React Testing Library 14 (jsdom) | Pure functions, service query contracts, component behaviour, page orchestration, API route | TC-PLAN001 – TC-PLAN167, TC-PLAN183 – TC-PLAN188, TC-PLAN190 – TC-PLAN220 |
 | System / End-to-End | Playwright 1.63 (chromium, dev server on :3111) | User journeys over the real built app with an in-memory PostgREST mock | TC-PLAN168 – TC-PLAN182 |
 
 ### 4.2 Techniques
@@ -157,6 +157,24 @@ fixed on the branch and the full suite re-executed before merge.
 
 Coverage (Jest `--coverage`): **90.6 % statements, 88.1 % branches, 91.4 % functions, 93.1 % lines**
 (`lib` 100 %, `services` 98.5 %, `components` 92.7 %, `app` 82.4 %).
+
+## 9.1 Re-run after the host-approval feature (2026-12-08)
+
+| Level | Executed | Passed | Failed | Result |
+| --- | --- | --- | --- | --- |
+| Component / Unit | 19 suites / 216 runs (204 registered unit IDs, incl. data-driven repeats) | 216 | 0 | PASS |
+| System / E2E | 15 cases (TC-PLAN168 – 182) | 15 | 0 | PASS |
+| Static checks | `tsc --noEmit` (no new errors; pre-existing e2e typing gaps only), ESLint | — | — | PASS |
+
+Coverage (Jest `--coverage`): **89.17 % statements, 85.39 % branches, 91.19 % functions,
+91.73 % lines** (`lib` 100 %, `services` 97.77 %, `components` 92.85 %, `app` 83.33 %).
+Overall statements fell 1.4 points because the new room-page branches (waiting / rejected /
+cancel / toggle rollback) are covered at unit level only, and the E2E mock does not exercise
+approval mode yet. `lib` still satisfies the NFR-05 gate of ≥ 90 %.
+
+Registry note: the generator reports a **gap at TC-PLAN189** (an identifier reserved during the
+2026-10 baseline that has no test behind it). It is left unused rather than back-filled, per the
+append-only rule; next free ID is **TC-PLAN221**.
 
 ## 10. Traceability
 
