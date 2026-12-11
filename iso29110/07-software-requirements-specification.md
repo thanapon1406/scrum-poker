@@ -247,6 +247,6 @@ applicant sees the decline and may re-send or withdraw (FR-25).
 ## 6. Traceability
 
 Requirements ↔ design ↔ tests: see document 11 (V&V Traceability Matrix). Implementation
-status and the six open deviations (D-01…D-06) are recorded in §5.1 of the master LaTeX SRS
+status and the four recorded deviations (D-01, D-03, D-04 open; D-02 closed in run 3; D-05 and D-06 reclassified as design intent) are recorded in §5.1 of the master LaTeX SRS
 (CVA-SRS-01 v1.0); nothing in this mirror may claim a property that the deviation register
 lists as open.

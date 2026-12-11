@@ -22,7 +22,14 @@ import {
   unsubscribeFromParticipantStatus,
 } from '@/services/participants.service'
 import { getTopicsByRoomId, updateTopic, deactivateAllTopics } from '@/services/topics.service'
-import { getVotesByTopicId, createVote, updateVote, deleteVotesByTopicId } from '@/services/votes.service'
+import {
+  createVote,
+  deleteVotesByTopicId,
+  getOwnVote,
+  getVoteFlags,
+  getVotesByTopicId,
+  updateVote,
+} from '@/services/votes.service'
 import { calculateAverage } from '@/lib/utils'
 import {
   canEnterRoom,
@@ -174,14 +181,42 @@ export default function RoomPage() {
       const active = data.find((t: any) => t.is_active)
       console.log('Active topic:', active)
       setActiveTopic(active || null)
-      if (active) loadVotes(active.id)
+      if (active) loadVotes(active.id, !!active.is_revealed)
     }
   }
 
-  const loadVotes = async (topicId: string) => {
-    const { data } = await getVotesByTopicId(topicId)
+  /**
+   * Loads what the board needs for one round. The shape of the request depends on
+   * whether the round has been revealed: before the reveal the client asks only for
+   * the participation flags and its own card, so another participant's score never
+   * enters a response body (FR-26, proposal dimension 2). After the reveal the full
+   * round is fetched because every value is now public by design.
+   */
+  const loadVotes = async (topicId: string, revealed: boolean) => {
+    if (revealed) {
+      const { data } = await getVotesByTopicId(topicId)
+      if (data) setVotes(data as any)
+      return
+    }
 
-    if (data) setVotes(data as any)
+    const [flagResult, ownResult] = await Promise.all([
+      getVoteFlags(topicId),
+      currentUser ? getOwnVote(topicId, currentUser.id) : Promise.resolve({ data: null }),
+    ])
+
+    const ownRow = ((ownResult as any)?.data ?? null) as { id: string; vote_value: string } | null
+    const flags = ((flagResult as any)?.data ?? []) as { participant_id: string }[]
+    setVotes(
+      flags.map((f) =>
+        f.participant_id === currentUser?.id
+          ? {
+              participant_id: f.participant_id,
+              id: ownRow?.id,
+              vote_value: ownRow?.vote_value ?? null,
+            }
+          : { participant_id: f.participant_id, vote_value: null },
+      ) as any,
+    )
   }
 
   // Restore participant from localStorage
@@ -266,7 +301,7 @@ export default function RoomPage() {
       },
       (payload) => {
         console.log('Votes changed:', payload)
-        if (activeTopic) loadVotes(activeTopic.id)
+        if (activeTopic) loadVotes(activeTopic.id, !!activeTopic.is_revealed)
       }
     )
 
@@ -558,11 +593,12 @@ export default function RoomPage() {
           topic_id: activeTopic.id,
           participant_id: currentUser.id,
           vote_value: value,
+          room_id: room?.id,
         })
       }
 
       setSelectedVote(value)
-      loadVotes(activeTopic.id)
+      loadVotes(activeTopic.id, !!activeTopic.is_revealed)
     } catch (error) {
       console.error('Error voting:', error)
     }
@@ -573,7 +609,11 @@ export default function RoomPage() {
     if (!activeTopic || !currentUser?.is_host) return
 
     try {
-      const average = calculateAverage(votes.map((v) => v.vote_value))
+      // Read the round from the server rather than from local state: before the
+      // reveal the client only holds participation flags and its own card, so this
+      // is the first moment the values exist on this machine at all.
+      const { data: round } = await getVotesByTopicId(activeTopic.id)
+      const average = calculateAverage(((round ?? []) as any[]).map((v) => v.vote_value))
       const startedAt = activeTopic.discussion_started_at ?? activeTopic.created_at
       const durationSeconds = startedAt
         ? Math.max(0, Math.round((Date.now() - new Date(startedAt).getTime()) / 1000))
@@ -586,6 +626,7 @@ export default function RoomPage() {
         discussion_duration_seconds: durationSeconds,
       })
 
+      loadVotes(activeTopic.id, true)
       loadTopics()
     } catch (error) {
       console.error('Error revealing votes:', error)
@@ -608,7 +649,7 @@ export default function RoomPage() {
       })
 
       setSelectedVote(null)
-      loadVotes(activeTopic.id)
+      loadVotes(activeTopic.id, !!activeTopic.is_revealed)
       loadTopics()
     } catch (error) {
       console.error('Error resetting votes:', error)

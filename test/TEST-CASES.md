@@ -2,7 +2,7 @@
 
 Every automated test carries a stable identifier `TC-PLAN###`. The registry below is
 generated from the test files (`node test/scripts/generate-test-cases.mjs`) and is the
-single source of truth for the next free ID: **next free ID: TC-PLAN221**.
+single source of truth for the next free ID: **next free ID: TC-PLAN235**.
 Never renumber or reuse existing IDs.
 
 | Test Case ID | Description | File |
@@ -76,6 +76,11 @@ Never renumber or reuse existing IDs.
 | TC-PLAN218 | deletes the row so the display name is free again | `test/unit/services/participants.service.test.ts` |
 | TC-PLAN219 | watches only this participant row for updates | `test/unit/services/participants.service.test.ts` |
 | TC-PLAN220 | removes the given channel | `test/unit/services/participants.service.test.ts` |
+| TC-PLAN221 | room channel reports every connection state without throwing | `test/unit/services/subscription-callbacks.test.ts` |
+| TC-PLAN222 | participant status channel is row-scoped and logs its state | `test/unit/services/subscription-callbacks.test.ts` |
+| TC-PLAN230 | selects only participant_id, so a score cannot appear in the response body | `test/unit/services/votes.service.test.ts` |
+| TC-PLAN231 | reads the caller row only and requests id and value | `test/unit/services/votes.service.test.ts` |
+| TC-PLAN232 | persists room_id so realtime frames can be filtered per room | `test/unit/services/votes.service.test.ts` |
 | TC-PLAN059 | renders the value and the estimate time for numeric cards | `test/unit/components/VotingCard.test.tsx` |
 | TC-PLAN060 | renders the "1/2" card with its fractional estimate | `test/unit/components/VotingCard.test.tsx` |
 | TC-PLAN061 | hides the estimate for the unknown card | `test/unit/components/VotingCard.test.tsx` |
@@ -156,6 +161,9 @@ Never renumber or reuse existing IDs.
 | TC-PLAN206 | lists every waiting participant with approve and reject actions | `test/unit/components/AccessControlPanel.test.tsx` |
 | TC-PLAN207 | locks the buttons of the request currently being updated | `test/unit/components/AccessControlPanel.test.tsx` |
 | TC-PLAN208 | badges the host with the number of pending requests | `test/unit/components/AccessControlPanel.test.tsx` |
+| TC-PLAN223 | resets the copied indicator two seconds after a successful copy | `test/unit/components/RoomHeader.test.tsx` |
+| TC-PLAN224 | copies the panel as an image, filters the capture button and clears the success flag | `test/unit/components/ResultsPanel.test.tsx` |
+| TC-PLAN225 | reports a capture failure through alert and re-enables the control | `test/unit/components/ResultsPanel.test.tsx` |
 | TC-PLAN132 | renders the hero and both actions | `test/unit/app/home-page.test.tsx` |
 | TC-PLAN133 | normalizes the invite code to uppercase while typing | `test/unit/app/home-page.test.tsx` |
 | TC-PLAN134 | refuses to join without an invite code | `test/unit/app/home-page.test.tsx` |
@@ -211,6 +219,10 @@ Never renumber or reuse existing IDs.
 | TC-PLAN200 | re-opens this browser’s own pending row instead of a duplicate | `test/unit/app/room-page.test.tsx` |
 | TC-PLAN201 | the first member still becomes host in a gated room | `test/unit/app/room-page.test.tsx` |
 | TC-PLAN209 | creates a gated room when the approval checkbox is ticked | `test/unit/app/home-page.test.tsx` |
+| TC-PLAN226 | renders an English document shell that contains its children | `test/unit/app/layout.test.tsx` |
+| TC-PLAN227 | declares the application title and estimation keywords | `test/unit/app/layout.test.tsx` |
+| TC-PLAN233 | no round-value query is issued while the topic stays unrevealed | `test/unit/app/room-page.test.tsx` |
+| TC-PLAN234 | the reveal reads the full round before computing the consensus | `test/unit/app/room-page.test.tsx` |
 | TC-PLAN168 | shows the hero and both actions | `test/e2e/home.spec.ts` |
 | TC-PLAN169 | uppercases the invite code while typing | `test/e2e/home.spec.ts` |
 | TC-PLAN170 | refuses to join without a code | `test/e2e/home.spec.ts` |
@@ -226,5 +238,7 @@ Never renumber or reuse existing IDs.
 | TC-PLAN180 | countdown flags overtime when the timer runs out | `test/e2e/planning-session.spec.ts` |
 | TC-PLAN181 | leaving returns to the home page | `test/e2e/planning-session.spec.ts` |
 | TC-PLAN182 | guest vote is combined into the revealed result | `test/e2e/planning-session.spec.ts` |
+| TC-PLAN228 | an unapproved joiner receives no room content until the host approves | `test/e2e/host-approval.spec.ts` |
+| TC-PLAN229 | a rejected joiner is told so and can ask again | `test/e2e/host-approval.spec.ts` |
 
-**Total: 219 test cases**
+**Total: 233 test cases**

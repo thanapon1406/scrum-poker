@@ -29,6 +29,8 @@ export class RoomPage {
   readonly joinHeading: Locator
   readonly nameInput: Locator
   readonly joinAsParticipantButton: Locator
+  readonly requestToJoinButton: Locator
+  readonly waitingHeading: Locator
   readonly joinAsObserverButton: Locator
   readonly firstJoinPrompt: Locator
   readonly nameTakenError: Locator
@@ -83,6 +85,8 @@ export class RoomPage {
     this.joinHeading = page.getByText('Join Planning Poker')
     this.nameInput = page.getByPlaceholder('e.g., John Doe')
     this.joinAsParticipantButton = page.getByRole('button', { name: /Join as Participant/ })
+    this.requestToJoinButton = page.getByRole('button', { name: /Request to Join/ })
+    this.waitingHeading = page.getByRole('heading', { name: 'Waiting for approval' })
     this.joinAsObserverButton = page.getByRole('button', { name: /Join as Observer/ })
     this.firstJoinPrompt = page.getByText('Be the first to join!')
     this.nameTakenError = page.getByText('This name is already taken. Please choose another.')
@@ -152,6 +156,12 @@ export class RoomPage {
   async joinAs(displayName: string) {
     await this.nameInput.fill(displayName)
     await this.joinAsParticipantButton.click()
+  }
+
+  /** Submits a join request in a room that requires host approval. */
+  async requestToJoin(displayName: string) {
+    await this.nameInput.fill(displayName)
+    await this.requestToJoinButton.click()
   }
 
   async joinAsObserver(displayName: string) {

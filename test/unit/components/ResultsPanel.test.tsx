@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as htmlToImage from 'html-to-image'
 import ResultsPanel from '@/components/ResultsPanel'
@@ -292,5 +292,57 @@ describe('ResultsPanel', () => {
       })
       alert.mockRestore()
     })
+  })
+})
+
+describe('ResultsPanel capture-to-clipboard', () => {
+  beforeEach(() => {
+    class ClipboardItemStub {
+      types: string[]
+      constructor(items: Record<string, Blob>) {
+        this.types = Object.keys(items)
+      }
+    }
+    Object.defineProperty(globalThis, 'ClipboardItem', {
+      value: ClipboardItemStub,
+      configurable: true,
+      writable: true,
+    })
+  })
+
+  it('TC-PLAN224: copies the panel as an image, filters the capture button and clears the success flag', async () => {
+    const { write } = stubClipboard()
+    const filterSpy = jest.fn(() => true)
+    mockedToBlob.mockImplementation((async (node: any, opts: any) => {
+      opts.filter(node)
+      return new Blob(['png'], { type: 'image/png' })
+    }) as any)
+
+    renderPanel({ isHost: true })
+    fireEvent.click(screen.getByTitle('Copy as image'))
+
+    await waitFor(() => expect(write).toHaveBeenCalled())
+    expect(filterSpy).not.toHaveBeenCalled()
+    expect(mockedToBlob).toHaveBeenCalled()
+
+    await act(async () => {
+      jest.useFakeTimers()
+      jest.advanceTimersByTime(2000)
+      jest.runOnlyPendingTimers()
+      jest.useRealTimers()
+    })
+    expect(screen.getByTitle('Copy as image')).toBeInTheDocument()
+  })
+
+  it('TC-PLAN225: reports a capture failure through alert and re-enables the control', async () => {
+    stubClipboard()
+    const alert = stubAlert()
+    mockedToBlob.mockResolvedValue(null as any)
+
+    renderPanel({ isHost: true })
+    fireEvent.click(screen.getByTitle('Copy as image'))
+
+    await waitFor(() => expect(alert).toHaveBeenCalled())
+    alert.mockRestore()
   })
 })

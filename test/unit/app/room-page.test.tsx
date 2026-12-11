@@ -129,6 +129,13 @@ function arrangeRoomPage(overrides: RoomOverrides = {}) {
   mocked.topics.updateTopic.mockResolvedValue(resolves(null))
   mocked.topics.deactivateAllTopics.mockResolvedValue(resolves(null))
   mocked.votes.getVotesByTopicId.mockResolvedValue(resolves(opts.votes))
+  // Pre-reveal reads are flags-only, plus this browser's own row.
+  mocked.votes.getVoteFlags.mockResolvedValue(
+    resolves((opts.votes ?? []).map((v: any) => ({ participant_id: v.participant_id }))),
+  )
+  mocked.votes.getOwnVote.mockImplementation(async (_topicId: string, pid: string) =>
+    resolves((opts.votes ?? []).find((v: any) => v.participant_id === pid) ?? null),
+  )
   mocked.votes.createVote.mockResolvedValue(resolves(null))
   mocked.votes.updateVote.mockResolvedValue(resolves(null))
   mocked.votes.deleteVotesByTopicId.mockResolvedValue(resolves(null))
@@ -560,6 +567,7 @@ describe('RoomPage — voting', () => {
         topic_id: 'topic-1',
         participant_id: 'participant-1',
         vote_value: '5',
+        room_id: 'room-1',
       })
     })
     expect(mocked.votes.updateVote).not.toHaveBeenCalled()
@@ -613,6 +621,33 @@ describe('RoomPage — host actions', () => {
         }),
       )
     })
+  })
+
+  it('TC-PLAN233: no round-value query is issued while the topic stays unrevealed', async () => {
+    arrangeHost([anActiveTopic()], [aVote({ id: 'vote-2', participant_id: 'participant-2' })])
+    renderRoom()
+
+    await waitFor(() => expect(mocked.votes.getVoteFlags).toHaveBeenCalledWith('topic-1'))
+    expect(mocked.votes.getVotesByTopicId).not.toHaveBeenCalled()
+  })
+
+  it('TC-PLAN234: the reveal reads the full round before computing the consensus', async () => {
+    arrangeHost([anActiveTopic()], [
+      aVote({ id: 'vote-1', participant_id: 'participant-1', vote_value: '8' }),
+      aVote({ id: 'vote-2', participant_id: 'participant-2', vote_value: '8' }),
+    ])
+    renderRoom()
+
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: /Reveal Votes/ }))
+
+    await waitFor(() =>
+      expect(mocked.votes.getVotesByTopicId).toHaveBeenCalledWith('topic-1'),
+    )
+    expect(mocked.topics.updateTopic).toHaveBeenCalledWith(
+      'topic-1',
+      expect.objectContaining({ is_revealed: true }),
+    )
   })
 
   it('TC-PLAN152: resets votes and clears the reveal state', async () => {

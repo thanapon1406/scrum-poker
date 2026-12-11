@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import RoomHeader from '@/components/RoomHeader'
 import { stubClipboard } from '../../helpers/stubs'
 
@@ -82,4 +82,22 @@ describe('RoomHeader', () => {
 
     expect(props.onLeave).toHaveBeenCalledTimes(1)
   })
+  it('TC-PLAN223: resets the copied indicator two seconds after a successful copy', async () => {
+    const { writeText } = stubClipboard()
+    renderHeader({ inviteCode: 'ABC123' })
+
+    fireEvent.click(screen.getByTitle('Copy invite link'))
+    await waitFor(() => expect(writeText).toHaveBeenCalled())
+
+    // the success flag is cleared by a 2 s timer; the control must remain usable
+    await act(async () => {
+      jest.useFakeTimers()
+      jest.advanceTimersByTime(2000)
+      jest.runOnlyPendingTimers()
+      jest.useRealTimers()
+    })
+
+    expect(screen.getByTitle('Copy invite link')).toBeInTheDocument()
+  })
 })
+

@@ -69,7 +69,7 @@ const withDefaults = (table: TableName, row: Partial<Row> = {}): Row => {
         ...row,
       }
     case 'votes':
-      return { id: uuid(), created_at: nowIso(), updated_at: nowIso(), ...row }
+      return { id: uuid(), room_id: null, created_at: nowIso(), updated_at: nowIso(), ...row }
   }
 }
 

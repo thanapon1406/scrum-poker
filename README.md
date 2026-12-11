@@ -211,7 +211,7 @@ pnpm install
 3. Copy and paste the contents of `supabase/migrations/001_initial_schema.sql`, **Run**
 4. Repeat for `002_enable_realtime.sql`, `003_public_api_grants.sql`,
    `004_add_topic_timer_fields.sql`, `005_add_overtime_flag.sql` and
-   `006_add_host_approval.sql` — in that order. Skipping 006 breaks room creation, because
+   `006_add_host_approval.sql → 007_add_vote_room_scope.sql` — in that order. Skipping 006 breaks room creation, because
    `createRoom` writes the `require_approval` column it adds.
 
 For detailed instructions, see [supabase/README.md](supabase/README.md)

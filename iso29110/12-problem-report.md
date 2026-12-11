@@ -143,3 +143,11 @@
   a requirement, D-01 records the gap, and the paper/proposal describe application-layer
   gating.
 - **Evidence:** SRS §5.1 D-01; risk R-08; test T3 result pending.
+
+## Resolution log — 2026-12-11
+
+| Ref | Problem | Resolution | Evidence |
+| --- | --- | --- | --- |
+| PR-006 | The `votes` Realtime binding had no filter, so vote INSERTs (values included) from every room on the project reached each client | Migration `007_add_vote_room_scope.sql` adds `votes.room_id` (backfilled from `topics`, indexed); `subscribeToRoomEvents` now binds `filter: room_id=eq.<roomId>` | TC-PLAN040 (rewritten to require the filter), TC-PLAN232 |
+| PR-010 | The board fetched the entire round — including other participants' `vote_value` — before the host revealed it, so the secrecy claim held only on screen | Pre-reveal reads are split into `getVoteFlags` (participant ids only) and `getOwnVote` (the caller's own row); the reveal path reads the full round at the moment the values become public | TC-PLAN230, TC-PLAN231, TC-PLAN233, TC-PLAN234 |
+| — | Reclassified, **not** defects | `rooms.is_active` is intentionally never read: the study does not close rooms, sessions simply end with the host, and no document promises expiry. Host notes are visible to all participants by design — the secrecy claim covers scores only, never notes. | SDD v1.3 §9, SRS v1.1 §5 |

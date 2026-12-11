@@ -69,6 +69,7 @@ export const aVote = (overrides: Partial<Vote> = {}): Vote => ({
   id: 'vote-1',
   topic_id: 'topic-1',
   participant_id: 'participant-1',
+  room_id: 'room-1',
   vote_value: '5',
   created_at: ISO,
   updated_at: ISO,

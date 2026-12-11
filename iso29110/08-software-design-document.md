@@ -4,7 +4,7 @@
 | --- | --- |
 | **Project** | Clear Vote Application for Distributed Agile Teams |
 | **Document** | ISO/IEC 29110 Basic profile — SI Design work product |
-| **Version / Date** | 1.2 — 2026-12-09 |
+| **Version / Date** | 1.3 — 2026-12-11 |
 | **Prepared by** | [STUDENT NAME] |
 | **Reviewed by** | [ADVISOR NAME] |
 | **Long form** | LaTeX SDD v1.0 (Overleaf project `clear-vote-sdd`, 40 pp.) — same identifier scheme, more prose and diagrams |

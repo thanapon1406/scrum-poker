@@ -123,7 +123,12 @@ describe('subscribeToRoomEvents', () => {
     expect(channelMock.on).toHaveBeenNthCalledWith(
       3,
       'postgres_changes',
-      expect.objectContaining({ event: '*', schema: 'public', table: 'votes' }),
+      expect.objectContaining({
+        event: '*',
+        schema: 'public',
+        table: 'votes',
+        filter: 'room_id=eq.room-1',
+      }),
       onVoteChange,
     )
     expect(channelMock.subscribe).toHaveBeenCalled()

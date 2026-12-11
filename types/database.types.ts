@@ -120,6 +120,7 @@ export interface Database {
           topic_id: string
           participant_id: string
           vote_value: string
+          room_id: string | null
           created_at: string
           updated_at: string
         }
@@ -128,6 +129,7 @@ export interface Database {
           topic_id: string
           participant_id: string
           vote_value: string
+          room_id?: string
           created_at?: string
           updated_at?: string
         }
@@ -136,6 +138,7 @@ export interface Database {
           topic_id?: string
           participant_id?: string
           vote_value?: string
+          room_id?: string
           created_at?: string
           updated_at?: string
         }

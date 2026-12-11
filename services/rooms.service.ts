@@ -61,6 +61,9 @@ export const subscribeToRoomEvents = (
         event: '*',
         schema: 'public',
         table: 'votes',
+        // Room scope (migration 007): without this, vote INSERTs from every
+        // room on the project reach this client, values included.
+        filter: `room_id=eq.${roomId}`,
       },
       onVoteChange
     )
